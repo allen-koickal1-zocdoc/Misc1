@@ -116,6 +116,47 @@ Decide per feature whether MidMarket should behave as Local or Enterprise, then:
     `PracticeAccountSegment` union (the only typed union in this repo). Consider sharing one enum
     across webapps to close the coverage gap (others use loose `string?`).
 
+## G. Navbar, page & feature-level decisions (monolith) — see [`06-navbar-and-page-visibility.md`](06-navbar-and-page-visibility.md)
+
+Navbar/page *navigation* is overwhelmingly role/feature-flag driven, so there is little to
+change there — but the following segment-enum gates and feature gates each need an explicit
+MidMarket decision:
+
+32. **Integrations settings page** (`ProviderHeaderIconDisplayService.IsAllowedPracticeSegmentForIntegrationsPage`)
+    — when FF `Synchronizer.OnlyAllowLocalPracticesToViewIntegrationPage` is ON, only
+    `AccountSegment.Local` sees the page. **Decide:** should MidMarket see Integrations? If yes,
+    this `== Local` check must be widened (it currently excludes MidMarket). The flag is
+    DefaultOff today, so no impact until/unless it's turned on.
+33. **SPO / Sponsored Results** is gated by `IsStrategicPractice()` (non-null `strategicId`) in
+    `GetHeaderIconsConfig`, **NOT** by AccountSegment. **Decide:** will MidMarket practices be
+    "strategic"? If they get a `strategicId` (like HealthSystem via the Strategic sync) they
+    will NOT see SPO; if not, they will. No segment code change needed — but confirm the
+    expected strategic status of MidMarket orgs so the SPO outcome is intentional.
+34. **Insurance-eligibility on appointment card**
+    (`BookingInsuranceEligibilityInitiationService.IsAccountSegmentEligibleForInsuranceEligibilityFeatures`)
+    — currently Local + LargeProviderGroup only (HealthSystem excluded; comment predates
+    MidMarket). **Decide & add MidMarket explicitly** — it likely defaults to *ineligible* today.
+35. **Intake enablement** (`IsAllowedToEnableIntake`) — excludes HealthSystem unless FF
+    `EnabledIntakeForHealthSystems`. MidMarket defaults to allowed (not HealthSystem). Confirm.
+36. **Intake upsell** (`ShouldShowIntakeUpsellWithAppointmentCard`, `GetAbatementFlagValueV2`)
+    and **new cancellation flow** (`EnableNewCancellationReasonFlowForAllLocal`) — both
+    `AccountSegment.Local` only. MidMarket excluded by default. **Decide** whether MidMarket
+    should be treated like Local for these.
+37. **"Skip new-provider onboarding redirect"** (`ProviderFlowControlService`) — currently
+    `== LargeProviderGroup` only. MidMarket would still go through the new-provider onboarding
+    flow. Confirm that's intended.
+38. **`enterprise-tools` app** (`/tools/v2/enterprise/*`, White-Label + Developer-API) is
+    backend-route-enforced, not FE-segment-gated. Confirm with the backend owners whether
+    MidMarket should have access to White-Label / Branded Directory tooling.
+39. **Audit every `AccountSegment ==` / `is_enterprise_practice` site in the monolith for the
+    MidMarket bucket** — these use equality checks (no throw), so MidMarket silently falls into
+    the "else" branch of each unless explicitly handled (OON opt-out modal `== Local`,
+    sync-feature page, referral promo, the two divergent `isEnterprisePractice` definitions).
+
+> Note on signup: MidMarket is already live in the **provider-join** self-signup flow behind
+> A/B experiment `PROVGRO_ENABLE_MIDMARKET` (practice-size dropdown) — unrelated to segment
+> page-gating, but confirms the initiative is active and an experiment key already exists.
+
 ## The "easy to forget" landmines (read this twice)
 
 1. **Salesforce `WhereIn` filter** (A.5) — MidMarket accounts won't even be pulled from
@@ -130,6 +171,13 @@ Decide per feature whether MidMarket should behave as Local or Enterprise, then:
    FE allowlist is the opposite — any feature mixing the string and the bool will be inconsistent
    for MidMarket.
 6. **BoB auto-enrollment write side-effect** (E.24) — a behavioral, persisted change, not just UI.
+7. **SPO depends on strategic status, not segment** (G.33) — MidMarket's SPO visibility is
+   decided by whether its orgs get a `strategicId`, not by any segment code. Confirm the
+   intended strategic status so SPO doesn't silently disappear (or appear) for MidMarket.
+8. **Feature gates default MidMarket the "wrong" way** (G.34-36) — insurance eligibility likely
+   defaults MidMarket to *ineligible* (pre-MidMarket comment), while Local-only features (intake
+   upsell, new cancellation flow) *exclude* it. Each needs an explicit decision; none will
+   "just work."
 
 ## Suggested rollout order
 
