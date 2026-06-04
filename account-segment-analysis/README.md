@@ -15,9 +15,22 @@ values today:
 | `LargeProviderGroup` | Large multi-provider group (formerly "Enterprise", renamed 2021-10-04) | Yes |
 | `HealthSystem` | Hospital / health system | Yes (mostly — see nuances) |
 
-A **fourth segment, `MidMarket`, is being launched.** This documentation maps the full
-surface area that must be understood/updated, and — critically — documents what each
-code path does **by default** when an unrecognized new segment appears.
+A **fourth segment, `MidMarket`, is being launched** — tracked as **`PTERODACTL-1857/1859`
+("Mid-Market Segment Migration")**, target launch **≈ 2026-07-01**. This documentation maps the
+full surface area that must be understood/updated, and — critically — documents what each code
+path does **by default** when an unrecognized new segment appears.
+
+> **Governing principle for the launch: "Mid-Market follows current ENTERPRISE workflows, NOT
+> Local."** Wherever code defaults MidMarket to Local-like behavior, that's likely wrong vs. the
+> intent and needs fixing; wherever it defaults MidMarket to the enterprise branch, that's likely
+> correct. See [`07-cross-service-patient-and-experiments.md`](07-cross-service-patient-and-experiments.md).
+
+> ⚠️ **Two caveats on freshness:** (1) Docs 01–06 were written against the **local sandbox
+> checkout**, which is **stale** — MidMarket is already added on several default branches (the FE
+> `isEnterprisePractice` allowlist, the monolith, provider-profile, the provider-grouping enum +
+> published client). Some "MidMarket excluded by default" findings are already remediated on
+> `main`. The *patterns and landmine locations* hold; the *as-of-checkout state* may not. Diff
+> against current `main` before acting. (2) file:line references were accurate at writing.
 
 ## The one-paragraph mental model
 
@@ -67,6 +80,7 @@ either the segment string or the boolean, and they are **not consistent** with e
 | [`03-frontend-provider-fe-monorepo.md`](03-frontend-provider-fe-monorepo.md) | Every rendering branch in `provider-fe-monorepo` (shared/core, settings, dashboard, provider-home, spo, phi-safe, synchronizer) |
 | [`04-frontend-frontend-monorepo.md`](04-frontend-frontend-monorepo.md) | Every rendering branch in `frontend-monorepo` (provider-dashboard-web-app, inbox, calendar, scheduling, etc.) + the patient "Health Systems" disambiguation |
 | [`06-navbar-and-page-visibility.md`](06-navbar-and-page-visibility.md) | **Navigation & whole-page visibility per segment** — which navbar items/pages each segment sees (Integrations page, SPO, enterprise-tools), and the concrete feature-level "X for segment Y" rules |
+| [`07-cross-service-patient-and-experiments.md`](07-cross-service-patient-and-experiments.md) | **Beyond the provider FE** — project context (PTERODACTL/"MM=Enterprise"), patient-facing impact, the backend service fleet (throw landmines, client-bump consumers, ZocBill), and experiment/flag targeting |
 | [`05-midmarket-launch-checklist.md`](05-midmarket-launch-checklist.md) | Consolidated, ordered change checklist across every layer + the highest-risk gotchas |
 
 ## The five things to remember (TL;DR)
