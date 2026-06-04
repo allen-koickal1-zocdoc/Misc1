@@ -66,6 +66,7 @@ either the segment string or the boolean, and they are **not consistent** with e
 | [`02-backend-lifecycle.md`](02-backend-lifecycle.md) | `provider-grouping` (the authority), Salesforce/Strategic sync, the Plinth web enum, the monolith mapping, and every `switch`/`throw` landmine |
 | [`03-frontend-provider-fe-monorepo.md`](03-frontend-provider-fe-monorepo.md) | Every rendering branch in `provider-fe-monorepo` (shared/core, settings, dashboard, provider-home, spo, phi-safe, synchronizer) |
 | [`04-frontend-frontend-monorepo.md`](04-frontend-frontend-monorepo.md) | Every rendering branch in `frontend-monorepo` (provider-dashboard-web-app, inbox, calendar, scheduling, etc.) + the patient "Health Systems" disambiguation |
+| [`06-navbar-and-page-visibility.md`](06-navbar-and-page-visibility.md) | **Navigation & whole-page visibility per segment** — which navbar items/pages each segment sees (Integrations page, SPO, enterprise-tools), and the concrete feature-level "X for segment Y" rules |
 | [`05-midmarket-launch-checklist.md`](05-midmarket-launch-checklist.md) | Consolidated, ordered change checklist across every layer + the highest-risk gotchas |
 
 ## The five things to remember (TL;DR)
